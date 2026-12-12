@@ -177,7 +177,18 @@
                         </Style>
                     </DataGrid.CellStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Driver"  Binding="{Binding Name}"     Width="*"  IsReadOnly="True"/>
+                        <DataGridTemplateColumn Header="Driver" Width="*" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DriverName}"/>
+                                        <TextBlock Text="{Binding CarName}"
+                                                   FontSize="{StaticResource FontSize.Xs}"
+                                                   Foreground="{StaticResource Brush.TextMuted}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Qual"    Binding="{Binding QualText}" Width="60" IsReadOnly="True"/>
                         <!-- Click the value once and type: the dial-in changes constantly
                              during a meet and used to need row-select then a button (#416). -->
@@ -285,22 +296,11 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="16,0">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <TextBlock Text="On deck" Width="64"
-                                   FontSize="{StaticResource FontSize.Xs}"
-                                   Foreground="{StaticResource Brush.TextHint}"/>
-                        <TextBlock x:Name="LblOnDeck" Text="—"
-                                   FontSize="{StaticResource FontSize.Sm}"
-                                   Foreground="{StaticResource Brush.TextSecondary}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="In the hole" Width="64"
-                                   FontSize="{StaticResource FontSize.Xs}"
-                                   Foreground="{StaticResource Brush.TextHint}"/>
-                        <TextBlock x:Name="LblInHole" Text="—"
-                                   FontSize="{StaticResource FontSize.Sm}"
-                                   Foreground="{StaticResource Brush.TextSecondary}"/>
-                    </StackPanel>
+                    <TextBlock Text="Next up" FontSize="{StaticResource FontSize.Xs}"
+                               Foreground="{StaticResource Brush.TextHint}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="LblNextUp" Text="—"
+                               FontSize="{StaticResource FontSize.Sm}"
+                               Foreground="{StaticResource Brush.TextSecondary}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="10,0">

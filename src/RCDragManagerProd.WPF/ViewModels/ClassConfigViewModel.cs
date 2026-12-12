@@ -318,7 +318,7 @@ namespace RCDragManagerProd.WPF.ViewModels
 
             string variant = null;
             int? rounds = null;
-            if (IsRoundRobinSelected)
+            if (IsRoundRobinSelected || IsMultiCarRoundRobinSelected)
             {
                 variant = BuybackEnabled ? "Standard" : "QMDRA";
                 if (!int.TryParse(RoundsText?.Trim(), out var n) || n <= 0)
