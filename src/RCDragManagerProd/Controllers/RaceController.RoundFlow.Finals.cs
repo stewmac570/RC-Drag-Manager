@@ -59,7 +59,7 @@ namespace RCDragManagerProd.Controllers
             finalists.Add(lbChampion);
             Logger.Log($"[PRO] Final-4 = {string.Join(", ", finalists.Select(d => d.Name))}");
 
-            IRaceEngine proAdapter = new ProLadderEngineAdapter();
+            IRaceEngine proAdapter = new ProLadderEngineAdapter(keepGivenSeedOrder: true);
             EngineLoadDrivers(proAdapter, finalists);
             EngineGenerateBracket(proAdapter);
             _engine = proAdapter;
@@ -162,14 +162,8 @@ namespace RCDragManagerProd.Controllers
                 return null;
             }
 
-            int total = _session?.Drivers?.Count ?? 0;
-            if (total <= 0)
-                total = EngineGetMatches(_engine)
-                    .SelectMany(m => new[] { m.Driver1, m.Driver2 })
-                    .Where(d => d != null).Distinct().Count();
-
             Logger.Log("[EngineCall] " + _engine.GetType().Name + " GetTopRankedDrivers matchId=- round=-");
-            var ranked = rr.GetTopRankedDrivers(total);
+            var ranked = rr.GetTopRankedDrivers(NoBuybackFinalsAllRanked);
             Logger.Log($"[FINALS][ALL-ADVANCE] Seed order rebuilt after resume: {ranked?.Count ?? 0} drivers.");
             return ranked;
         }
@@ -250,7 +244,7 @@ namespace RCDragManagerProd.Controllers
             var finalists = new List<Driver>(_rrTop3);
             Logger.Log($"[PRO] Final-3 = {string.Join(", ", finalists.Select(d => d.Name))}");
 
-            IRaceEngine proAdapter = new ProLadderEngineAdapter();
+            IRaceEngine proAdapter = new ProLadderEngineAdapter(keepGivenSeedOrder: true);
             EngineLoadDrivers(proAdapter, finalists);
             EngineGenerateBracket(proAdapter);
             _engine = proAdapter;
@@ -321,7 +315,7 @@ namespace RCDragManagerProd.Controllers
             _revealedRounds.Clear();
 
             // Create Pro Ladder engine
-            var pro = new ProLadderEngineAdapter();
+            var pro = new ProLadderEngineAdapter(keepGivenSeedOrder: true);
             _engine = pro;
 
             EngineLoadDrivers(_engine, rankedDrivers);

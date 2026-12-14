@@ -80,6 +80,10 @@ namespace RCDragManagerProd.Controllers
         public const string FinalsReasonRoundRobinAllAdvance = "RoundRobinAllAdvance";
         public const string FinalsReasonBuybackSkipped = "BuybackSkipped";
 
+        /// <summary>How many drivers reach the Finals when a Round Robin class runs
+        /// with buybacks off: every ranked driver, seeded on ranking.</summary>
+        public const int NoBuybackFinalsAllRanked = int.MaxValue;
+
         public string FinalsPendingReason { get; private set; }
 
         /// <summary>The wildcard promoted when there were too few drivers for a buyback;
