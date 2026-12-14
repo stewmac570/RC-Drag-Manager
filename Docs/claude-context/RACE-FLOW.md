@@ -38,7 +38,8 @@
 The Race Director configures the event. Each class is configured on its own tab (one class per bracket):
 
 1. Enters event name, date, race type (Pro Ladder / Round Robin / Multi-Car Round Robin / Random), and class.
-2. For Round Robin: optionally selects QMDRA variant and number of rounds.
+2. For Round Robin or Multi-Car Round Robin: selects buyback status and number
+   of rounds. No buyback selects the QMDRA all-advance finals path.
 3. Selects drivers from the DB roster; sets qualifying times if needed.
 4. Clicks "Start Race".
 
@@ -137,7 +138,7 @@ After all RR rounds are complete:
 - `RaceType` becomes `"Finals"`.
 - A 4-player Pro Ladder (SF → F) is generated.
 
-**QMDRA path:**
+**QMDRA path (including Multi-Car Round Robin with no buyback):**
 - After `RoundsToRun` rounds are complete and all resolved, **all drivers** advance to finals in RR ranking order.
 - All ranked drivers are queued as the finals seeding (`_pendingFinalsRanking`, reason `FinalsReasonRoundRobinAllAdvance`) instead of the buyback flow, and are injected when the Director clicks Start Finals (`InjectFinalsAllAdvance`, `RaceController.RoundFlow.Finals.cs`).
 - No LB phase in QMDRA.

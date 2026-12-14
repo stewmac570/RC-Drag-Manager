@@ -111,6 +111,15 @@ Conventions:
   (except the startup-error fallback in `App.xaml.cs`).
 - Reference theme colours via `{StaticResource Brush.*}`; never hardcode hex.
 - Marshal controller-event handlers to the UI thread (`Dispatcher`).
+- Race-type card rows use an 8-DIU gap after every card except the last. Stewart
+  identified the missing gap before the Multi-Car RR card during on-device UI
+  testing on 2026-09-09.
+- Multi-Car RR displays use the driver name above the car name, including the
+  roster, race pairings, winner list, queue, and winner-selection buttons.
+  Stewart established this on-device presentation requirement on 2026-09-09.
+- The Multi-Car RR queue shows only one five-line \"Next up\" card: driver,
+  car, \"vs\", driver, car. Stewart established this on-device presentation
+  requirement on 2026-09-09.
 
 ### Window sizing standard
 

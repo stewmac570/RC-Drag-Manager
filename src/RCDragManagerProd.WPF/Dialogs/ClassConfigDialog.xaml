@@ -98,7 +98,7 @@
                                            Foreground="{StaticResource Brush.TextMuted}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Button>
-                        <Button Click="CardRoundRobin_Click">
+                        <Button Click="CardRoundRobin_Click" Margin="0,0,8,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource Style.RaceCard}">
                                     <Style.Triggers>

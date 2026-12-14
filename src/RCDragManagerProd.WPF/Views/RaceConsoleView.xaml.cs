@@ -249,8 +249,8 @@ namespace RCDragManagerProd.WPF.Views
                 {
                     MatchLabel = !string.IsNullOrEmpty(row.MatchNumber) ? row.MatchNumber
                                : (row.MatchId > 0 ? $"M{row.MatchId}" : "-"),
-                    Driver1 = bye1 ? "BYE" : row.Driver1,
-                    Driver2 = bye2 ? "BYE" : row.Driver2,
+                    Driver1 = bye1 ? "BYE" : DisplayCompetitor(row.Driver1),
+                    Driver2 = bye2 ? "BYE" : DisplayCompetitor(row.Driver2),
                     Bye1 = bye1, Bye2 = bye2
                 });
             }
@@ -281,8 +281,8 @@ namespace RCDragManagerProd.WPF.Views
             }
 
             var b = mb.Value;
-            SetWinnerButton(BtnWinner1, b.LeftName + FormatDialIn(b.LeftDialIn), !b.LeftIsBye);
-            SetWinnerButton(BtnWinner2, b.RightName + FormatDialIn(b.RightDialIn), !b.RightIsBye);
+            SetWinnerButton(BtnWinner1, WinnerButtonLabel(b.LeftName, b.LeftDialIn), !b.LeftIsBye);
+            SetWinnerButton(BtnWinner2, WinnerButtonLabel(b.RightName, b.RightDialIn), !b.RightIsBye);
             if (b.LeftIsBye) BtnWinner1.Content = "BYE";
             if (b.RightIsBye) BtnWinner2.Content = "BYE";
 
@@ -305,8 +305,8 @@ namespace RCDragManagerProd.WPF.Views
                 list.Add(new WinnerDisplayRow
                 {
                     MatchLabel = $"M{n++}",
-                    Winner = w.Winner ?? "",
-                    Loser = w.Loser ?? "",
+                    Winner = DisplayCompetitor(w.Winner),
+                    Loser = DisplayCompetitor(w.Loser),
                     MatchId = w.MatchId
                 });
             }
@@ -408,12 +408,11 @@ namespace RCDragManagerProd.WPF.Views
 
         private void UpdateQueue()
         {
-            var upcoming = _controller.PeekUpcomingMatches(3)
+            var nextMatch = _controller.PeekUpcomingMatches(3)
                 .Where(m => _currentButtons == null || m.MatchId != _currentButtons.Value.MatchId)
-                .Take(2).ToList();
+                .FirstOrDefault();
 
-            LblOnDeck.Text = QueueText(upcoming.Count > 0 ? upcoming[0] : null);
-            LblInHole.Text = QueueText(upcoming.Count > 1 ? upcoming[1] : null);
+            LblNextUp.Text = QueueText(nextMatch);
         }
 
         private string QueueText(EngineMatch m)
@@ -421,7 +420,17 @@ namespace RCDragManagerProd.WPF.Views
             if (m == null) return "—";
             var mb = _raceConsole.GetMatchButtons(m.MatchId);
             if (mb == null) return "—";
-            return $"{mb.Value.LeftName}  vs  {mb.Value.RightName}";
+            if (!IsMultiCarRace)
+                return $"{mb.Value.LeftName}{Environment.NewLine}vs{Environment.NewLine}{mb.Value.RightName}";
+
+            return string.Join(Environment.NewLine, new[]
+            {
+                DisplayDriverName(mb.Value.LeftName),
+                DisplayCarName(mb.Value.LeftName),
+                "vs",
+                DisplayDriverName(mb.Value.RightName),
+                DisplayCarName(mb.Value.RightName)
+            });
         }
 
         private void UpdatePrimaryButtons()
@@ -443,12 +452,15 @@ namespace RCDragManagerProd.WPF.Views
                     {
                         DriverId = d.Id,
                         Name = d.Name,
+                        DriverName = DisplayDriverName(d.Name),
+                        CarName = DisplayCarName(d.Name),
                         QualText = d.QualTime.HasValue ? d.QualTime.Value.ToString("0.000") : "—",
                         DialInText = FormatDialInPlain(dialIn),
                         DialInEdit = dialIn.HasValue ? dialIn.Value.ToString("0.000") : ""
                     };
                 })
                 .ToList();
+            DgDrivers.RowHeight = IsMultiCarRace ? 44 : 30;
         }
 
         private void SetWinnerButton(Button btn, string text, bool enabled)
@@ -462,6 +474,37 @@ namespace RCDragManagerProd.WPF.Views
 
         private static string FormatDialIn(double? d) => d.HasValue ? $"  [{d.Value:0.000}]" : "";
         private static string FormatDialInPlain(double? d) => d.HasValue ? d.Value.ToString("0.000") : "—";
+
+        private bool IsMultiCarRace => _session?.DriverEntries?.Any(entry => entry?.RaceEntryId > 0) == true;
+
+        private string DisplayCompetitor(string name)
+        {
+            if (!IsMultiCarRace || string.IsNullOrWhiteSpace(name) || IsBye(name)) return name ?? "";
+
+            int separator = name.IndexOf(" — ", StringComparison.Ordinal);
+            return separator > 0
+                ? name.Substring(0, separator) + Environment.NewLine + name.Substring(separator + 3)
+                : name;
+        }
+
+        private string DisplayDriverName(string name)
+        {
+            if (!IsMultiCarRace) return name ?? "";
+
+            int separator = (name ?? "").IndexOf(" — ", StringComparison.Ordinal);
+            return separator > 0 ? name.Substring(0, separator) : name ?? "";
+        }
+
+        private string DisplayCarName(string name)
+        {
+            if (!IsMultiCarRace) return "";
+
+            int separator = (name ?? "").IndexOf(" — ", StringComparison.Ordinal);
+            return separator > 0 ? name.Substring(separator + 3) : "";
+        }
+
+        private string WinnerButtonLabel(string name, double? dialIn) =>
+            DisplayCompetitor(name) + FormatDialIn(dialIn);
 
         // ── Driver actions ────────────────────────────────────────────────────
 
@@ -718,8 +761,8 @@ namespace RCDragManagerProd.WPF.Views
             if (mb == null) return;
             _currentButtons = mb;
             var b = mb.Value;
-            if (!b.LeftIsBye) BtnWinner1.Content = b.LeftName + FormatDialIn(b.LeftDialIn);
-            if (!b.RightIsBye) BtnWinner2.Content = b.RightName + FormatDialIn(b.RightDialIn);
+            if (!b.LeftIsBye) BtnWinner1.Content = WinnerButtonLabel(b.LeftName, b.LeftDialIn);
+            if (!b.RightIsBye) BtnWinner2.Content = WinnerButtonLabel(b.RightName, b.RightDialIn);
         }
 
         // ── Winner buttons ────────────────────────────────────────────────────

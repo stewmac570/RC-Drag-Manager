@@ -28,6 +28,8 @@ namespace RCDragManagerProd.WPF.ViewModels
     {
         public int DriverId { get; set; }
         public string Name { get; set; }
+        public string DriverName { get; set; }
+        public string CarName { get; set; }
         public string QualText { get; set; }
 
         /// <summary>Display form — an em dash when the driver has no dial-in.</summary>
